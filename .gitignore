@@ -37,3 +37,12 @@ build/
 
 ### Mac OS ###
 .DS_Store
+.idea/
+*.iml
+target/
+.env
+*.pem
+*.key
+*.p12
+*.jks
+application-local.properties

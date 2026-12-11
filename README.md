@@ -1,10 +1,12 @@
 # 🔐 Secure File Storage & Sharing System
 
+[![CI](https://github.com/secure-file-storage-team/secure-file-storage/actions/workflows/ci.yml/badge.svg)](https://github.com/secure-file-storage-team/secure-file-storage/actions/workflows/ci.yml)
+
 ## 📌 Жоба туралы
 
-**Secure File Storage & Sharing System** — пайдаланушылардың файлдарын қауіпсіз сақтауға, шифрлауға және басқа пайдаланушылармен қауіпсіз бөлісуге арналған жүйе.
+**Secure File Storage & Sharing System** — пайдаланушылардың файлдарын қауіпсіз сақтауға, шифрлауға және басқа пайдаланушылармен қауіпсіз бөлісуге арналған жүйе (мини-vault).
 
-Жүйеде файл серверге жіберілмес бұрын Client Application жағында шифрланады. Шифрланған файл MinIO Vault қоймасында сақталады. Файлдың құпиялылығы мен тұтастығын қамтамасыз ету үшін заманауи криптографиялық алгоритмдер қолданылады.
+Жүйеде файл серверге жіберілмес бұрын Client Application жағында шифрланады. Шифрланған файл серверлік файл қоймасында (File Vault) сақталады, ал метадеректер PostgreSQL-де сақталады. Файлдың құпиялылығы мен тұтастығын қамтамасыз ету үшін заманауи криптографиялық алгоритмдер қолданылады.
 
 ## 🎯 Жобаның мақсаты
 
@@ -12,42 +14,48 @@
 
 ## ⚙️ Негізгі мүмкіндіктер
 
-- **AES-GCM** — файлдарды қауіпсіз шифрлау және дешифрлау.
-- **PBKDF2** — пайдаланушы құпиясөзінен криптографиялық кілт жасау.
-- **SHA-256** — файлдың тұтастығын тексеру.
-- **RSA** — файлдарды басқа пайдаланушылармен қауіпсіз бөлісу.
-- **Expiring Links** — белгілі бір уақыттан кейін жарамсыз болатын сілтемелер жасау.
-- **File Versioning** — файлдардың бірнеше нұсқасын сақтау және басқару.
-- **Digital Signature** — файлдың цифрлық қолтаңбасын жасау және тексеру.
-- **Audit Logs** — жүйедегі әрекеттер тарихын тіркеу.
-- **Access Control** — пайдаланушылардың құқықтарын басқару.
+| Мүмкіндік         | Сипаттамасы                                                     | Күйі     |
+|-------------------|-----------------------------------------------------------------|----------|
+| AES-GCM           | Файлдарды қауіпсіз шифрлау және дешифрлау                       | Дайын    |
+| PBKDF2            | Пайдаланушы құпиясөзінен криптографиялық кілт жасау             | Дайын    |
+| SHA-256           | Файлдың тұтастығын тексеру                                      | Дайын    |
+| RSA               | Файл кілтін басқа пайдаланушымен қауіпсіз бөлісу (key wrapping) | Дайын    |
+| Expiring Links    | Белгілі бір уақыттан кейін жарамсыз болатын сілтемелер жасау    | Дайын    |
+| Digital Signature | Файлдың цифрлық қолтаңбасын жасау және тексеру                  | Дайын    |
+| File Versioning   | Файлдардың бірнеше нұсқасын сақтау және басқару                 | Жартылай |
+| Audit Logs        | Жүйедегі әрекеттер тарихын тіркеу                               | Жартылай |
+| Access Control    | Пайдаланушылардың құқықтарын басқару                            | Жартылай |
+
+**Күйі:** «Дайын» — код жазылған және тестпен тексерілген. «Жартылай» — дерекқор кестесі мен repository бар, бірақ REST арқылы жұмыс істейтін логика әлі жоқ.
 
 ## 🛠️ Қолданылатын технологиялар
 
-| Технология | Қолданылуы |
-|---|---|
-| Java 17+ | Негізгі бағдарламалау тілі |
-| Spring Boot | REST API Server |
-| Java Cryptography Architecture (JCA) | Криптографиялық операциялар |
-| AES-GCM | Файлдарды шифрлау |
-| PBKDF2 | Кілтті құпиясөзден шығару |
-| SHA-256 | Файл тұтастығын тексеру |
-| RSA | Кілттерді қауіпсіз бөлісу |
-| PostgreSQL | Мәліметтер базасы |
-| MinIO | Шифрланған файлдарды сақтау |
-| Maven | Project Build Management |
-| JUnit 5 | Automated Testing |
-| GitHub Actions | CI/CD |
+| Технология                           | Қолданылуы                                  |
+|--------------------------------------|---------------------------------------------|
+| Java 17+                             | Негізгі бағдарламалау тілі                  |
+| Spring Boot                          | REST API Server                             |
+| Java Cryptography Architecture (JCA) | Криптографиялық операциялар                 |
+| AES-GCM                              | Файлдарды шифрлау                           |
+| PBKDF2                               | Кілтті құпиясөзден шығару                   |
+| SHA-256                              | Файл тұтастығын тексеру                     |
+| RSA                                  | Кілттерді қауіпсіз бөлісу                   |
+| PostgreSQL                           | Мәліметтер базасы (келесі кезеңде қосылады) |
+| H2                                   | Әзірлеу және тест үшін жадындағы дерекқор   |
+| Spring Data JPA                      | Дерекқормен жұмыс (entity және repository)  |
+| File Vault                           | Шифрланған файлдарды серверде сақтау        |
+| Maven                                | Project Build Management                    |
+| JUnit 5                              | Automated Testing                           |
+| GitHub Actions                       | CI (автоматты тестілеу)                     |
 
 ## 🏗️ Жүйенің архитектурасы
 
 Жүйе бірнеше негізгі бөліктен тұрады:
 
-1. **Client Application** — пайдаланушы интерфейсі және файлдармен жұмыс істеу.
+1. **Client Application** — пайдаланушы интерфейсі (консоль немесе JavaFX) және файлдармен жұмыс істеу.
 2. **Cryptography Library** — файлдарды шифрлау, дешифрлау және тексеру.
 3. **REST API Server** — клиент пен сервер арасындағы байланысты қамтамасыз ету.
 4. **PostgreSQL** — пайдаланушылар мен файлдардың метадеректерін сақтау.
-5. **MinIO Vault** — шифрланған файлдарды сақтау.
+5. **File Vault** — шифрланған файлдарды сақтау қабаты: қазір шифрланған мазмұн дерекқордағы `file_versions` кестесінде сақталады.
 6. **Audit Module** — жүйедегі әрекеттерді тіркеу.
 
 ### Architecture Diagram
@@ -63,7 +71,7 @@ flowchart TD
     B --> H["REST API Server"]
     H --> I["Authentication and Permissions"]
     H --> J[("PostgreSQL")]
-    H --> K[("MinIO Vault")]
+    H --> K[("File Vault")]
     H --> L["Audit Logs"]
     M["GitHub Actions"] --> N["Automated Tests"]
 ```
@@ -103,17 +111,19 @@ flowchart TB
     AUTH["Authentication Module"]
     AUDIT["Audit Module"]
     DB[("PostgreSQL")]
-    MINIO[("MinIO Vault")]
+    VAULT[("File Vault")]
 
     C --> CR
     C --> API
     API --> AUTH
     API --> AUDIT
     API --> DB
-    API --> MINIO
+    API --> VAULT
 ```
 
 ## 📦 Class Diagram
+
+Диаграмма жобалық дизайнды көрсетеді. Кодта қазір бұл рөлдерді `AesGcmCipher`, `KeyDerivation`, `HashUtil`, `RsaKeyService`, `SignatureService` және `ShareLinkService` кластары атқарады.
 
 ```mermaid
 classDiagram
@@ -181,7 +191,7 @@ sequenceDiagram
     participant Crypto
     participant API
     participant DB
-    participant MinIO
+    participant Vault
 
     User->>Client: Файлды таңдау
     Client->>Crypto: Кілт алу
@@ -192,8 +202,8 @@ sequenceDiagram
     Crypto->>Crypto: SHA-256
     Crypto-->>Client: Шифрланған файл
     Client->>API: Файлды жіберу
-    API->>MinIO: Файлды сақтау
-    MinIO-->>API: Сақтау нәтижесі
+    API->>Vault: Файлды сақтау
+    Vault-->>API: Сақтау нәтижесі
     API->>DB: Метадеректерді сақтау
     DB-->>API: Сақталды
     API-->>Client: Сәтті орындалды
@@ -212,53 +222,78 @@ sequenceDiagram
 - Пайдаланушылардың рұқсаттарын тексеру.
 - Құпиясөздер мен кілттерді GitHub Repository ішінде сақтамау.
 
+Қазіргі кезде жүзеге асырылған криптографиялық параметрлер:
+
+| Компонент                   | Параметрлер                                                                              |
+|-----------------------------|------------------------------------------------------------------------------------------|
+| AES-GCM                     | AES-256, әр шифрлауға кездейсоқ 12 байт IV, 128 бит аутентификация тегі                  |
+| Шифрланған деректер форматы | [12 байт IV][шифрланған мәтін + тег]                                                     |
+| PBKDF2                      | PBKDF2-HMAC-SHA256, 600 000 итерация, 16 байт salt, 256 бит кілт                         |
+| SHA-256                     | Хэш салыстыру тұрақты уақытта (MessageDigest.isEqual) жүргізіледі                        |
+| RSA                         | RSA-3072, OAEP (SHA-256, MGF1) арқылы файл кілтін орау                                   |
+| Цифрлық қолтаңба            | SHA256withRSA                                                                            |
+| Мерзімді сілтеме            | HMAC-SHA256 қолтаңбалы токен, жарамдылық мерзімі тексеріледі, құпия кілт кемінде 32 байт |
+
+AES-GCM шифрланған деректің бір байты өзгертілсе немесе кілт дұрыс болмаса, дешифрлау `CryptoException` қатесімен тоқтайды.
+
 ## 📁 Жобаның құрылымы
+
+Қазіргі құрылым:
 
 ```text
 secure-file-storage/
 │
-├── client/
-│   └── src/
-│
-├── server/
-│   └── src/
-│
-├── crypto-library/
-│   └── src/
-│
-├── database/
-│
-├── docs/
-│   └── diagrams/
-│
-├── tests/
-│
 ├── .github/
 │   └── workflows/
+│       └── ci.yml
 │
+├── src/
+│   ├── main/
+│   │   ├── java/com/securestorage/
+│   │   │   ├── SecureFileStorageApplication.java
+│   │   │   ├── crypto/        AesGcmCipher, KeyDerivation, HashUtil, CryptoException
+│   │   │   ├── security/      RsaKeyService, SignatureService, ShareLinkService
+│   │   │   ├── entity/        User, StoredFile, FileVersion, Share, AuditLog
+│   │   │   └── repository/    Spring Data JPA интерфейстері
+│   │   └── resources/
+│   │       └── application.properties
+│   └── test/java/             CryptoTest, SecurityModuleTest, RepositoryTest
+│
+├── pom.xml
 ├── README.md
 ├── LICENSE
 └── .gitignore
 ```
 
-*Ескерту: Бұл — жоспарланған жоба құрылымы. Нақты папкалар мен файлдар әзірлеу барысында қосылады.*
+Келесі кезеңдерде қосылатын бөліктер: REST API (`controller`, `service`), PostgreSQL-ге көшу, консольдік клиент, аудит және құқықтарды басқару логикасы.
+
+## 🚀 Іске қосу
+
+Талаптар: JDK 17 және Maven.
+
+```bash
+mvn test
+```
+
+Қазіргі кезде криптография және security модульдері, JPA entity/repository (H2 жадындағы дерекқор) және олардың тесттері жұмыс істейді. PostgreSQL-ге ауысу үшін `application.properties` ішіндегі үш `datasource` жолын ауыстыру жеткілікті (нұсқау файлда түсініктемеде жазылған). REST API мен клиент келесі кезеңде қосылады.
 
 ## 🧪 Testing
 
-Жобада JUnit 5 арқылы автоматтандырылған тестілеу жүргізіледі.
+Жобада JUnit 5 арқылы автоматтандырылған тестілеу жүргізіледі. Тесттер GitHub Actions арқылы әр Push және Pull Request кезінде автоматты түрде жүреді.
 
-Тексерілетін негізгі функциялар:
+| Бөлім                                      | Тест саны | Күйі     |
+|--------------------------------------------|-----------|----------|
+| AES-GCM Encryption / Decryption            | 5         | Дайын    |
+| PBKDF2 Key Derivation                      | 5         | Дайын    |
+| SHA-256 Integrity Verification             | 3         | Дайын    |
+| RSA Key Wrapping                           | 4         | Дайын    |
+| Digital Signature                          | 3         | Дайын    |
+| Expiring Links                             | 4         | Дайын    |
+| JPA Repositories (users, versions, shares) | 3         | Дайын    |
+| REST API                                   | 0         | Жоспарда |
+| Access Control                             | 0         | Жоспарда |
 
-- AES-GCM Encryption / Decryption.
-- PBKDF2 Key Derivation.
-- SHA-256 Integrity Verification.
-- RSA Encryption / Decryption.
-- Digital Signature Verification.
-- File Versioning.
-- Access Control.
-- Expiring Links.
-
-**Мақсат: кемінде 20 JUnit Test жазу.**
+**Қазір: 27 тест (талап: кемінде 20 JUnit Test).**
 
 ## 🔀 Git Workflow
 
@@ -266,18 +301,20 @@ secure-file-storage/
 
 Қолданылатын Branch құрылымы:
 
-- `main` — тұрақты нұсқа.
+- `main` — тұрақты нұсқа, тек Pull Request арқылы өзгереді.
 - `develop` — негізгі әзірлеу нұсқасы.
-- `feature/*` — жеке функцияларды әзірлеу.
+- `feature/*` — жеке функцияларды әзірлеу (мысалы, `feature/crypto-module`).
+- `docs/*` — құжаттаманы жаңарту.
 
 Жұмыс тәртібі:
 
-1. Әр қатысушы өз Feature Branch ашады.
-2. Өзгерістерін Commit арқылы сақтайды.
-3. Pull Request ашады.
-4. Команда мүшесі Code Review жасайды.
-5. Тексерілген код `develop` Branch-ке біріктіріледі.
-6. Дайын нұсқа `main` Branch-ке енгізіледі.
+1. `develop` тармағынан Feature Branch ашылады.
+2. Өзгерістер түсінікті хабарламамен Commit арқылы сақталады.
+3. `develop` тармағына Pull Request ашылады, CI тесттері жасыл болуы керек.
+4. `develop` тармағынан `main` тармағына Pull Request ашылғанда кемінде бір команда мүшесінің Code Review-і міндетті.
+5. Қажет болса Pull Request GitHub Issue-мен байланыстырылады (`Closes #N`).
+
+Құпиясөздер мен кілттер репозиторийге түспейді: `.gitignore` ішінде `.env`, `*.pem`, `*.key`, `*.p12`, `*.jks` және `application-local.properties` ескерілген.
 
 ## 📅 Project Development Plan
 
@@ -285,50 +322,51 @@ secure-file-storage/
 
 ### Sprint 1 — Planning & Architecture
 
-- Жобаның талаптарын талдау.
-- GitHub Repository құру.
-- Trello Board дайындау.
-- UML диаграммаларын әзірлеу.
-- Жүйе архитектурасын анықтау.
-- Project Structure дайындау.
+- [x] Жобаның талаптарын талдау.
+- [x] GitHub Repository құру, `develop` тармағын ашу.
+- [x] GitHub Actions CI дайындау.
+- [x] UML диаграммаларын әзірлеу.
+- [x] Жүйе архитектурасын анықтау.
+- [x] Project Structure дайындау (Maven, Spring Boot).
 
 ### Sprint 2 — Core Development
 
-- AES-GCM Encryption / Decryption.
-- PBKDF2 Key Derivation.
-- SHA-256 Integrity Verification.
-- Spring Boot REST API.
-- PostgreSQL және MinIO интеграциясы.
-- Файлдарды жүктеу және жүктеп алу.
+- [x] AES-GCM Encryption / Decryption.
+- [x] PBKDF2 Key Derivation.
+- [x] SHA-256 Integrity Verification.
+- [x] JPA entity және repository (H2).
+- [ ] Spring Boot REST API.
+- [ ] PostgreSQL-ге көшу.
+- [ ] Файлдарды жүктеу және жүктеп алу.
+- [ ] Консольдік клиент.
 
 ### Sprint 3 — Security & Testing
 
-- RSA File Sharing.
-- Expiring Links.
-- File Versioning.
-- Digital Signature.
-- Audit Logs.
-- JUnit Tests.
-- GitHub Actions CI/CD.
-- Final Documentation және Project Defense.
+- [x] RSA File Sharing.
+- [x] Expiring Links.
+- [x] Digital Signature.
+- [x] Кемінде 20 JUnit Test (қазір 27).
+- [ ] File Versioning логикасы.
+- [ ] Audit Logs және Access Control логикасы.
+- [ ] Final Documentation және Project Defense.
 
 ## 👨‍💻 Team Members
 
-| Аты-жөні | Рөлі |
-|---|---|
-| Әуелбек Бақытжан | Team Lead |
-| Team Member 2 | Developer |
-| Team Member 3 | Developer |
-| Team Member 4 | Developer |
-| Team Member 5 | Developer |
+| Аты-жөні              | Рөлі      |
+|-----------------------|-----------|
+| Әуелбек Бақытжан      | Team Lead |
+| Уразбеков Шахрух      | Developer |
+| Сапарбек Жалғас       | Developer |
+| Мұхамеджан Мұхамедали | Developer |
+| Алдаонгаров Айбатыр   | Developer |
 
 *Команда мүшелерінің аты-жөні мен нақты міндеттері кейін толықтырылады.*
 
 ## 📊 Project Status
 
-**Current Stage:** Planning & Architecture
+**Current Stage:** Sprint 2 — Core Development
 
-Жоба әзірлеу кезеңінде. Функциялар Sprint жоспарына сәйкес кезең-кезеңімен жүзеге асырылады.
+Криптография (AES-GCM, PBKDF2, SHA-256), RSA арқылы бөлісу, цифрлық қолтаңба, мерзімді сілтемелер және JPA қабаты (H2) дайын, барлығы 27 JUnit тестпен қамтылған, CI жұмыс істейді. Алдағы жұмыс: REST API, PostgreSQL-ге көшу және консольдік клиент.
 
 ## 📜 License
 
