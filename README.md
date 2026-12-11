@@ -14,34 +14,38 @@
 
 ## ⚙️ Негізгі мүмкіндіктер
 
-| Мүмкіндік         | Сипаттамасы                                                  | Күйі     |
-|-------------------|--------------------------------------------------------------|----------|
-| AES-GCM           | Файлдарды қауіпсіз шифрлау және дешифрлау                    | Дайын    |
-| PBKDF2            | Пайдаланушы құпиясөзінен криптографиялық кілт жасау          | Дайын    |
-| SHA-256           | Файлдың тұтастығын тексеру                                   | Дайын    |
-| RSA               | Файлдарды басқа пайдаланушылармен қауіпсіз бөлісу            | Жоспарда |
-| Expiring Links    | Белгілі бір уақыттан кейін жарамсыз болатын сілтемелер жасау | Жоспарда |
-| File Versioning   | Файлдардың бірнеше нұсқасын сақтау және басқару              | Жоспарда |
-| Digital Signature | Файлдың цифрлық қолтаңбасын жасау және тексеру               | Жоспарда |
-| Audit Logs        | Жүйедегі әрекеттер тарихын тіркеу                            | Жоспарда |
-| Access Control    | Пайдаланушылардың құқықтарын басқару                         | Жоспарда |
+| Мүмкіндік         | Сипаттамасы                                                     | Күйі     |
+|-------------------|-----------------------------------------------------------------|----------|
+| AES-GCM           | Файлдарды қауіпсіз шифрлау және дешифрлау                       | Дайын    |
+| PBKDF2            | Пайдаланушы құпиясөзінен криптографиялық кілт жасау             | Дайын    |
+| SHA-256           | Файлдың тұтастығын тексеру                                      | Дайын    |
+| RSA               | Файл кілтін басқа пайдаланушымен қауіпсіз бөлісу (key wrapping) | Дайын    |
+| Expiring Links    | Белгілі бір уақыттан кейін жарамсыз болатын сілтемелер жасау    | Дайын    |
+| Digital Signature | Файлдың цифрлық қолтаңбасын жасау және тексеру                  | Дайын    |
+| File Versioning   | Файлдардың бірнеше нұсқасын сақтау және басқару                 | Жартылай |
+| Audit Logs        | Жүйедегі әрекеттер тарихын тіркеу                               | Жартылай |
+| Access Control    | Пайдаланушылардың құқықтарын басқару                            | Жартылай |
+
+**Күйі:** «Дайын» — код жазылған және тестпен тексерілген. «Жартылай» — дерекқор кестесі мен repository бар, бірақ REST арқылы жұмыс істейтін логика әлі жоқ.
 
 ## 🛠️ Қолданылатын технологиялар
 
-| Технология                           | Қолданылуы                           |
-|--------------------------------------|--------------------------------------|
-| Java 17+                             | Негізгі бағдарламалау тілі           |
-| Spring Boot                          | REST API Server                      |
-| Java Cryptography Architecture (JCA) | Криптографиялық операциялар          |
-| AES-GCM                              | Файлдарды шифрлау                    |
-| PBKDF2                               | Кілтті құпиясөзден шығару            |
-| SHA-256                              | Файл тұтастығын тексеру              |
-| RSA                                  | Кілттерді қауіпсіз бөлісу            |
-| PostgreSQL                           | Мәліметтер базасы                    |
-| File Vault                           | Шифрланған файлдарды серверде сақтау |
-| Maven                                | Project Build Management             |
-| JUnit 5                              | Automated Testing                    |
-| GitHub Actions                       | CI (автоматты тестілеу)              |
+| Технология                           | Қолданылуы                                  |
+|--------------------------------------|---------------------------------------------|
+| Java 17+                             | Негізгі бағдарламалау тілі                  |
+| Spring Boot                          | REST API Server                             |
+| Java Cryptography Architecture (JCA) | Криптографиялық операциялар                 |
+| AES-GCM                              | Файлдарды шифрлау                           |
+| PBKDF2                               | Кілтті құпиясөзден шығару                   |
+| SHA-256                              | Файл тұтастығын тексеру                     |
+| RSA                                  | Кілттерді қауіпсіз бөлісу                   |
+| PostgreSQL                           | Мәліметтер базасы (келесі кезеңде қосылады) |
+| H2                                   | Әзірлеу және тест үшін жадындағы дерекқор   |
+| Spring Data JPA                      | Дерекқормен жұмыс (entity және repository)  |
+| File Vault                           | Шифрланған файлдарды серверде сақтау        |
+| Maven                                | Project Build Management                    |
+| JUnit 5                              | Automated Testing                           |
+| GitHub Actions                       | CI (автоматты тестілеу)                     |
 
 ## 🏗️ Жүйенің архитектурасы
 
@@ -51,7 +55,7 @@
 2. **Cryptography Library** — файлдарды шифрлау, дешифрлау және тексеру.
 3. **REST API Server** — клиент пен сервер арасындағы байланысты қамтамасыз ету.
 4. **PostgreSQL** — пайдаланушылар мен файлдардың метадеректерін сақтау.
-5. **File Vault** — шифрланған файлдарды серверде сақтау.
+5. **File Vault** — шифрланған файлдарды сақтау қабаты: қазір шифрланған мазмұн дерекқордағы `file_versions` кестесінде сақталады.
 6. **Audit Module** — жүйедегі әрекеттерді тіркеу.
 
 ### Architecture Diagram
@@ -118,6 +122,8 @@ flowchart TB
 ```
 
 ## 📦 Class Diagram
+
+Диаграмма жобалық дизайнды көрсетеді. Кодта қазір бұл рөлдерді `AesGcmCipher`, `KeyDerivation`, `HashUtil`, `RsaKeyService`, `SignatureService` және `ShareLinkService` кластары атқарады.
 
 ```mermaid
 classDiagram
@@ -218,12 +224,15 @@ sequenceDiagram
 
 Қазіргі кезде жүзеге асырылған криптографиялық параметрлер:
 
-| Компонент                   | Параметрлер                                                             |
-|-----------------------------|-------------------------------------------------------------------------|
-| AES-GCM                     | AES-256, әр шифрлауға кездейсоқ 12 байт IV, 128 бит аутентификация тегі |
-| Шифрланған деректер форматы | [12 байт IV][шифрланған мәтін + тег]                                    |
-| PBKDF2                      | PBKDF2-HMAC-SHA256, 600 000 итерация, 16 байт salt, 256 бит кілт        |
-| SHA-256                     | Хэш салыстыру тұрақты уақытта (MessageDigest.isEqual) жүргізіледі       |
+| Компонент                   | Параметрлер                                                                              |
+|-----------------------------|------------------------------------------------------------------------------------------|
+| AES-GCM                     | AES-256, әр шифрлауға кездейсоқ 12 байт IV, 128 бит аутентификация тегі                  |
+| Шифрланған деректер форматы | [12 байт IV][шифрланған мәтін + тег]                                                     |
+| PBKDF2                      | PBKDF2-HMAC-SHA256, 600 000 итерация, 16 байт salt, 256 бит кілт                         |
+| SHA-256                     | Хэш салыстыру тұрақты уақытта (MessageDigest.isEqual) жүргізіледі                        |
+| RSA                         | RSA-3072, OAEP (SHA-256, MGF1) арқылы файл кілтін орау                                   |
+| Цифрлық қолтаңба            | SHA256withRSA                                                                            |
+| Мерзімді сілтеме            | HMAC-SHA256 қолтаңбалы токен, жарамдылық мерзімі тексеріледі, құпия кілт кемінде 32 байт |
 
 AES-GCM шифрланған деректің бір байты өзгертілсе немесе кілт дұрыс болмаса, дешифрлау `CryptoException` қатесімен тоқтайды.
 
@@ -239,15 +248,16 @@ secure-file-storage/
 │       └── ci.yml
 │
 ├── src/
-│   ├── main/java/com/securestorage/
-│   │   ├── SecureFileStorageApplication.java
-│   │   └── crypto/
-│   │       ├── AesGcmCipher.java
-│   │       ├── KeyDerivation.java
-│   │       ├── HashUtil.java
-│   │       └── CryptoException.java
-│   └── test/java/com/securestorage/crypto/
-│       └── CryptoTest.java
+│   ├── main/
+│   │   ├── java/com/securestorage/
+│   │   │   ├── SecureFileStorageApplication.java
+│   │   │   ├── crypto/        AesGcmCipher, KeyDerivation, HashUtil, CryptoException
+│   │   │   ├── security/      RsaKeyService, SignatureService, ShareLinkService
+│   │   │   ├── entity/        User, StoredFile, FileVersion, Share, AuditLog
+│   │   │   └── repository/    Spring Data JPA интерфейстері
+│   │   └── resources/
+│   │       └── application.properties
+│   └── test/java/             CryptoTest, SecurityModuleTest, RepositoryTest
 │
 ├── pom.xml
 ├── README.md
@@ -255,7 +265,7 @@ secure-file-storage/
 └── .gitignore
 ```
 
-Келесі Sprint-терде қосылатын бөліктер: REST API (`controller`, `service`, `repository`), RSA және қолтаңба, мерзімді сілтемелер, аудит, құқықтарды басқару, консольдік клиент.
+Келесі кезеңдерде қосылатын бөліктер: REST API (`controller`, `service`), PostgreSQL-ге көшу, консольдік клиент, аудит және құқықтарды басқару логикасы.
 
 ## 🚀 Іске қосу
 
@@ -265,24 +275,25 @@ secure-file-storage/
 mvn test
 ```
 
-Қазіргі кезде криптография модулі мен оның тесттері жұмыс істейді. Spring Boot сервері PostgreSQL баптамасы қосылғанға дейін толық іске қосылмайды, ол Sprint 2 жоспарында.
+Қазіргі кезде криптография және security модульдері, JPA entity/repository (H2 жадындағы дерекқор) және олардың тесттері жұмыс істейді. PostgreSQL-ге ауысу үшін `application.properties` ішіндегі үш `datasource` жолын ауыстыру жеткілікті (нұсқау файлда түсініктемеде жазылған). REST API мен клиент келесі кезеңде қосылады.
 
 ## 🧪 Testing
 
 Жобада JUnit 5 арқылы автоматтандырылған тестілеу жүргізіледі. Тесттер GitHub Actions арқылы әр Push және Pull Request кезінде автоматты түрде жүреді.
 
-| Бөлім                           | Тест саны | Күйі     |
-|---------------------------------|-----------|----------|
-| AES-GCM Encryption / Decryption | 5         | Дайын    |
-| PBKDF2 Key Derivation           | 5         | Дайын    |
-| SHA-256 Integrity Verification  | 3         | Дайын    |
-| RSA Encryption / Decryption     | 0         | Жоспарда |
-| Digital Signature Verification  | 0         | Жоспарда |
-| File Versioning                 | 0         | Жоспарда |
-| Access Control                  | 0         | Жоспарда |
-| Expiring Links                  | 0         | Жоспарда |
+| Бөлім                                      | Тест саны | Күйі     |
+|--------------------------------------------|-----------|----------|
+| AES-GCM Encryption / Decryption            | 5         | Дайын    |
+| PBKDF2 Key Derivation                      | 5         | Дайын    |
+| SHA-256 Integrity Verification             | 3         | Дайын    |
+| RSA Key Wrapping                           | 4         | Дайын    |
+| Digital Signature                          | 3         | Дайын    |
+| Expiring Links                             | 4         | Дайын    |
+| JPA Repositories (users, versions, shares) | 3         | Дайын    |
+| REST API                                   | 0         | Жоспарда |
+| Access Control                             | 0         | Жоспарда |
 
-**Қазір: 13 тест. Мақсат: кемінде 20 JUnit Test.**
+**Қазір: 27 тест (талап: кемінде 20 JUnit Test).**
 
 ## 🔀 Git Workflow
 
@@ -301,17 +312,9 @@ mvn test
 2. Өзгерістер түсінікті хабарламамен Commit арқылы сақталады.
 3. `develop` тармағына Pull Request ашылады, CI тесттері жасыл болуы керек.
 4. `develop` тармағынан `main` тармағына Pull Request ашылғанда кемінде бір команда мүшесінің Code Review-і міндетті.
-5. Pull Request және Issues Trello карточкаларымен байланыстырылады.
+5. Қажет болса Pull Request GitHub Issue-мен байланыстырылады (`Closes #N`).
 
 Құпиясөздер мен кілттер репозиторийге түспейді: `.gitignore` ішінде `.env`, `*.pem`, `*.key`, `*.p12`, `*.jks` және `application-local.properties` ескерілген.
-
-## 📋 Trello
-
-Жұмыс бір Trello тақтасында жоспарланады және бақыланады. Тақта сілтемесі: _тақта құрылған соң қосылады_.
-
-- Бағандар: Backlog, To Do, In Progress, Code Review, Done.
-- Әр карточкада жауапты студент, мерзім және рөл белгісі болады.
-- GitHub Power-Up арқылы карточка тармаққа немесе Pull Request-ке тіркеледі.
 
 ## 📅 Project Development Plan
 
@@ -325,26 +328,26 @@ mvn test
 - [x] UML диаграммаларын әзірлеу.
 - [x] Жүйе архитектурасын анықтау.
 - [x] Project Structure дайындау (Maven, Spring Boot).
-- [ ] Trello Board дайындау.
 
 ### Sprint 2 — Core Development
 
 - [x] AES-GCM Encryption / Decryption.
 - [x] PBKDF2 Key Derivation.
 - [x] SHA-256 Integrity Verification.
+- [x] JPA entity және repository (H2).
 - [ ] Spring Boot REST API.
-- [ ] PostgreSQL және File Vault интеграциясы.
+- [ ] PostgreSQL-ге көшу.
 - [ ] Файлдарды жүктеу және жүктеп алу.
 - [ ] Консольдік клиент.
 
 ### Sprint 3 — Security & Testing
 
-- [ ] RSA File Sharing.
-- [ ] Expiring Links.
-- [ ] File Versioning.
-- [ ] Digital Signature.
-- [ ] Audit Logs және Access Control.
-- [ ] Кемінде 20 JUnit Test.
+- [x] RSA File Sharing.
+- [x] Expiring Links.
+- [x] Digital Signature.
+- [x] Кемінде 20 JUnit Test (қазір 27).
+- [ ] File Versioning логикасы.
+- [ ] Audit Logs және Access Control логикасы.
 - [ ] Final Documentation және Project Defense.
 
 ## 👨‍💻 Team Members
@@ -363,7 +366,7 @@ mvn test
 
 **Current Stage:** Sprint 2 — Core Development
 
-Криптография модулі (AES-GCM, PBKDF2, SHA-256) және 13 JUnit тест дайын, CI жұмыс істейді. Қалған функциялар Sprint жоспарына сәйкес кезең-кезеңімен жүзеге асырылады.
+Криптография (AES-GCM, PBKDF2, SHA-256), RSA арқылы бөлісу, цифрлық қолтаңба, мерзімді сілтемелер және JPA қабаты (H2) дайын, барлығы 27 JUnit тестпен қамтылған, CI жұмыс істейді. Алдағы жұмыс: REST API, PostgreSQL-ге көшу және консольдік клиент.
 
 ## 📜 License
 
